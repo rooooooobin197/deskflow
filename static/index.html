@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeskFlow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="/deskflow/style.css">
+<script src="/deskflow/app.js" defer></script>
+<script src="/deskflow/brain.js" defer></script>
+<script src="/deskflow/tag.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/deskflow/"><span>DeskFlow</span></a>
+  <a class="btn" id="create" href="#/new">Create</a>
+  <span class="grow"></span>
+  <a class="plain" id="home" href="/" hidden>Home</a>
+  <button id="theme" class="theme-toggle" type="button" aria-label="Switch light or dark mode"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+  <span id="who"></span>
+  <a class="plain" href="/logout?for=deskflow">Sign out</a>
+</header>
+<aside class="sidebar">
+  <p class="project"></p>
+  <nav id="nav" aria-label="Project"></nav>
+</aside>
+<main id="main"></main>
+<p id="toast" role="status"></p>
+</body>
+</html>

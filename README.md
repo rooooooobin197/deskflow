@@ -7,6 +7,8 @@ them, and everyone can see when something is due.
 Plain Python and SQLite on the server, plain JavaScript in the browser. Nothing to install and
 no build step.
 
+![Board view with requests in each status](docs/board.png)
+
 **Contents:** [Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) ·
 [Run it for real](#run-it-for-real) · [Configuration](#configuration) · [Bit, the helper](#bit-the-helper) ·
 [Project layout](#project-layout) · [Security](#security) · [Limits](#limits)
@@ -34,6 +36,18 @@ no build step.
 - Email alerts over SMTP
 - Light and dark themes, works on a phone
 - Bit, a small helper that answers questions without any AI service
+
+## Screenshots
+
+**A request, with comments and history**
+
+![List view with a request open in the side panel](docs/request.png)
+
+**Raising a request, with the SLA shown for each type**
+
+![Create request form](docs/new.png)
+
+All names and requests shown are made-up sample data.
 
 ## Quick start
 

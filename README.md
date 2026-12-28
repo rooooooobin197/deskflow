@@ -34,3 +34,7 @@ Run it under the `/deskflow/` path behind an HTTPS reverse proxy.
 | `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Email; leave empty to send none |
 
 Teach Bit by editing `static/knowledge.json`: `["question one|question two", "answer"]`.
+
+## License
+
+[MIT](LICENSE)

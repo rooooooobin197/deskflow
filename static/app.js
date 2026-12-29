@@ -79,7 +79,9 @@ const priority = (p, label, config = desk?.config) => {
   const look = priorityNames[Math.max(0, Math.min(2, at))];
   return h("span", { class: "priority " + slug(look), title: p }, icon(look), label ? p : h("span", { class: "sr" }, p));
 };
-const dueText = (r) => h("span", { class: overdue(r) ? "overdue" : "due" }, (overdue(r) ? "Overdue " : paused(r) ? "Paused, SLA " : "SLA ") + fmtDay(r.sla.by));
+const dueText = (r, sla = "SLA ") => h("span", { class: overdue(r) ? "overdue" : "due" }, (overdue(r) ? "Overdue " : paused(r) ? "Paused, " : sla) + fmtDay(r.sla.by));
+// for places already labelled SLA
+const slaDate = (r) => dueText(r, "");
 function avatar(name) {
   if (!name) return h("span", { class: "avatar none", title: "Unassigned" }, "?");
   const tone = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 5;
@@ -134,12 +136,12 @@ function table(rows, emptyText = "Change the search or the filters.") {
   return h("div", { class: "grid" }, h("table", {},
     h("thead", {}, h("tr", {}, ["Work", "Priority", "Assignee", "Status", "Updated", "SLA"].map((t) => h("th", { scope: "col" }, t)))),
     h("tbody", {}, rows.map((r) => h("tr", { class: r.id === selected ? "selected" : "" },
-      h("td", { class: "wide" }, h("a", { href: `#/${base}/${r.id}` }, h("span", { class: "key" }, key(r)), `${r.client} · ${r.types}`), r.reply ? h("span", { class: "flag" }, "New reply") : null),
+      h("td", { class: "wide" }, h("a", { href: `#/${base}/${r.id}` }, h("span", { class: "key" }, key(r)), r.client, " ", h("span", { class: "sub" }, r.types)), r.reply ? h("span", { class: "flag" }, "New reply") : null),
       h("td", {}, priority(r.priority, true)),
       h("td", {}, h("span", { class: "person" }, avatar(r.assignee), desk.team ? picker(r, "Assignee", "assignee", assignees(r.assignee)) : who(r.assignee) || "Unassigned")),
       h("td", {}, status(r)),
       h("td", { class: "nowrap" }, when(r.updated)),
-      h("td", { class: "nowrap" }, dueText(r)))))));
+      h("td", { class: "nowrap" }, slaDate(r)))))));
 }
 
 async function move(id, status) {
@@ -151,16 +153,16 @@ async function move(id, status) {
 }
 
 function card(r) {
-  return h("a", { class: "card" + (overdue(r) ? " late" : ""), href: "#/board/" + r.id, draggable: "true", ondragstart: (e) => e.dataTransfer.setData("text/df", r.id) },
+  return h("a", { class: "card", href: "#/board/" + r.id, draggable: "true", ondragstart: (e) => e.dataTransfer.setData("text/df", r.id) },
     h("span", { class: "title" }, r.client),
     h("span", { class: "sub" }, r.types),
     r.reply ? h("span", { class: "flag" }, "New reply") : null,
-    h("span", { class: "foot" }, priority(r.priority), h("span", { class: "key" }, key(r)), dueText(r), avatar(r.assignee)));
+    h("span", { class: "foot" }, h("span", { class: "ref" }, h("span", { class: "key" }, key(r)), dueText(r)), priority(r.priority), avatar(r.assignee)));
 }
 
 // filters survive moving between views
 const filter = { q: "", assignee: "", status: "Open", priority: "", only: "" };
-const tests = { mine: (r) => r.assignee === me.email, urgent: (r) => r.priority === desk.config.priorities[0].name, overdue, unassigned: (r) => !r.assignee };
+const tests = { mine: (r) => r.assignee === me.email, overdue, unassigned: (r) => !r.assignee };
 const matches = (r) =>
   (!filter.q || `DF-${r.id} ${r.client} ${r.types} ${r.platforms} ${r.name} ${r.details} ${Object.values(r.data).join(" ")}`.toLowerCase().includes(filter.q.toLowerCase())) &&
   (!filter.assignee || (filter.assignee === "none" ? !r.assignee : r.assignee === filter.assignee)) &&
@@ -184,9 +186,9 @@ function faces(redraw) {
 
 function filters(withStatus, redraw, rows) {
   const quick = h("div", { class: "quick", role: "group", "aria-label": "Quick filters" });
-  const draw = () => quick.replaceChildren(...[["mine", "Only my issues"], ["urgent", desk.config.priorities[0].name], ["overdue", "Overdue"]].map(([id, label]) =>
+  const draw = () => quick.replaceChildren(...[["mine", "Only my issues"], ["overdue", "Overdue"]].map(([id, label]) =>
     h("button", { type: "button", "aria-pressed": String(filter.only === id), onclick: () => { filter.only = filter.only === id ? "" : id; draw(); redraw(); } },
-      label, h("span", { class: "count" }, String(rows.filter((r) => !closed(r) && tests[id](r)).length)))));
+      label, h("span", { class: "count" }, String(rows.filter((r) => !closed(r) && tests[id](r)).length || "")))));
   draw();
   return h("div", { class: "filters" },
     h("input", { type: "search", value: filter.q, "aria-label": "Search", placeholder: "Search", oninput: (e) => { filter.q = e.target.value; redraw(); } }),
@@ -224,7 +226,7 @@ async function board() {
     }));
   };
   redraw();
-  return [head("Board", "Drag a card to change its status."), filters(false, redraw, rows), body];
+  return [head("Board"), filters(false, redraw, rows), body];
 }
 
 async function all() {

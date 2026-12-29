@@ -358,8 +358,9 @@ function timeBox(r, entries, change) {
     entries.length ? h("ul", {}, entries.map((t) => h("li", {}, avatar(t.email), h("p", {}, h("b", {}, spent(t.minutes)), ` ${who(t.email)}, ${fmtDay(t.day)}`, t.note ? h("small", {}, t.note) : null),
       t.email === me.email || desk.lead ? h("button", { type: "button", class: "plain danger", "aria-label": "Remove this time entry",
         onclick: () => confirm(`Remove ${spent(t.minutes)} logged by ${who(t.email)}?`) && change("time", { remove: t.id }, "Time removed.") }, "✕") : null))) : null,
-    h("form", { onsubmit: (e) => { e.preventDefault(); change("time", { spent: amount.value, day: date.value, note: note.value }, "Time logged."); } },
-      amount, date, note, h("button", { class: "btn", type: "submit" }, "Log time")));
+    h("details", { class: "logtime" }, h("summary", {}, "Log time"),
+      h("form", { onsubmit: (e) => { e.preventDefault(); change("time", { spent: amount.value, day: date.value, note: note.value }, "Time logged."); } },
+        amount, date, note, h("button", { class: "btn quiet", type: "submit" }, "Save time"))));
 }
 
 // hours for the chosen dates, added up by person, client and type of work
@@ -403,7 +404,7 @@ async function view(id, inPanel) {
     ["Reporter", person(r.email || r.name, r.name)],
     ["Priority", desk.team ? control("Priority", "priority", desk.config.priorities.map((p) => [p.name, p.name])) : priority(r.priority, true)],
     ["Requested date", desk.team ? h("input", { type: "date", "aria-label": "Due date", value: r.due, onchange: (e) => e.target.value && change("update", { due: e.target.value }, "Saved.") }) : r.due ? fmtDay(r.due) : "not set"],
-    ["SLA date", h("span", {}, dueText(r), ` (${r.sla.days})`)],
+    ["SLA date", h("span", {}, overdue(r) || paused(r) ? dueText(r) : fmtDay(r.sla.by), " ", h("span", { class: "sub" }, r.sla.days))],
     [desk.config.typeLabel, r.types],
     ...desk.config.fields.filter((f) => f.type !== "area").map((f) => {
       const value = r[f.id] ?? r.data[f.id];
@@ -456,7 +457,7 @@ async function view(id, inPanel) {
     return [h("div", { class: "panel-head" }, crumbs, h("a", { class: "close", href: "#/" + (base === "board" ? "" : base), "aria-label": "Close panel" }, "✕")),
       title, tools, main, details, clock, stamps];
   }
-  return [crumbs, title, h("div", { class: "detail" }, main, h("div", { class: "side" }, tools, details, clock, stamps))];
+  return [h("div", { class: "detail" }, h("div", { class: "issue-head" }, crumbs, title), main, h("div", { class: "side" }, tools, details, clock, stamps))];
 }
 
 // ---------- history and people ----------

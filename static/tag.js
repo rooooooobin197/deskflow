@@ -213,7 +213,7 @@
   // ---------- chat ----------
   let panel = null, log, input;
   if (signedIn) {
-    const open = el("button", { type: "button", class: "btn chat-open", "aria-expanded": "false" }, "Ask Bit");
+    const open = el("button", { type: "button", class: "btn quiet chat-open", "aria-expanded": "false" }, "Ask Bit");
     log = el("div", { class: "chat-log", role: "log", "aria-live": "polite" });
     input = el("input", { type: "text", maxlength: "300", placeholder: "Ask about a request or a platform", "aria-label": "Ask Bit" });
     const hide = el("button", { type: "button", class: "plain" });

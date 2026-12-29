@@ -308,12 +308,13 @@ main { padding-bottom: 130px; }
 
 /* projects, settings, control centre, watchers */
 .crumbs a { color: inherit; }
-.projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 13px; }
-.projectcard { display: flex; flex-direction: column; gap: 8px; padding: 21px; background: var(--card); border: 1px solid var(--line); border-radius: 21px; color: inherit; text-decoration: none; }
-.projectcard:hover { border-color: #F39C12; }
-.projectcard .mark { width: 34px; height: 34px; border-radius: 8px; background: #F39C12; color: #111; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
-.projectcard .sub { color: var(--muted); font-size: 13px; flex: 1; }
-.projectcard .foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+.projects tr { position: relative; }
+.projects td { height: 55px; }
+.projects a::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the project */
+.projects a:focus-visible { outline: 0; }
+.projects a:focus-visible::after { outline: 2px solid var(--orange); outline-offset: -2px; }
+.projects .mark { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 13px; border-radius: 8px; background: var(--hover); color: var(--muted); font-size: 12px; font-weight: 700; vertical-align: middle; }
+@media (max-width: 700px) { .projects .grid .wide .sub, .projects :is(th, td):nth-child(4) { display: none; } .projects .grid td.wide { min-width: 0; } }
 nav.tabs { margin-bottom: 21px; gap: 8px; }
 nav.tabs a { padding: 5px 13px; border-radius: 34px; color: var(--muted); text-decoration: none; border: 1px solid var(--line); font-size: 13px; }
 nav.tabs a[aria-current] { background: #F39C12; border-color: #F39C12; color: #111; }
@@ -353,7 +354,7 @@ nav.tabs a[aria-current] { background: #F39C12; border-color: #F39C12; color: #1
 
 /* polish */
 h1 { font-size: 26px; }
-main .btn, .quick button, .projectcard, .card, .choices label, .options label, nav a, .iconbtn { transition: transform .15s ease, border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
+main .btn, .quick button, .card, .choices label, .options label, nav a, .iconbtn { transition: transform .15s ease, border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
 .btn:active, .quick button:active, .iconbtn:active { transform: scale(.97); }
 .quick button { display: inline-flex; align-items: center; gap: 8px; }
 .count { color: var(--muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
@@ -383,11 +384,6 @@ i.dot { background: currentColor !important; }
 .choices small { display: block; color: var(--muted); font-size: 11px; line-height: 1.4; }
 .intake > .btn { min-height: 44px; padding: 0 34px; margin-top: 8px; }
 
-.projects { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); max-width: 1100px; }
-.projectcard .mark { width: 44px; height: 44px; border-radius: 13px; font-size: 15px; }
-.projectcard strong { font-size: 17px; }
-.projectcard .foot { padding-top: 13px; border-top: 1px solid var(--line); margin-top: 5px; }
-.projectcard:hover { transform: translateY(-2px); box-shadow: 0 8px 21px #0002; }
 
 .empty { border-radius: 13px; padding: 34px 21px; }
 .empty strong { font-size: 17px; }
@@ -396,7 +392,7 @@ i.dot { background: currentColor !important; }
   nav a[href$="/deskflow/projects"] { position: relative; margin-top: 21px; }
   nav a[href$="/deskflow/projects"]::before { content: ""; position: absolute; left: 10px; right: 10px; top: -11px; border-top: 1px solid var(--line); }
 }
-@media (prefers-reduced-motion: reduce) { main .btn, .quick button, .projectcard, .card, .choices label, .options label, nav a, .iconbtn { transition: none; } .card:hover, .projectcard:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { main .btn, .quick button, .card, .choices label, .options label, nav a, .iconbtn { transition: none; } .card:hover { transform: none; } }
 
 [hidden] { display: none !important; }
 .settings > .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 13px; }

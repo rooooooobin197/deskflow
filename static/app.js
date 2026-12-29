@@ -555,15 +555,13 @@ const centreTabs = (current) => h("nav", { class: "tabs", "aria-label": "Control
 const initialsOf = (name) => (name.match(/\b\w/g) || []).slice(0, 2).join("").toUpperCase();
 
 async function projectsPage() {
-  const cards = me.desks.map((d) => h("a", { class: "projectcard", href: projectUrl(d.slug) },
-    h("span", { class: "mark", "aria-hidden": "true" }, initialsOf(d.name)),
-    h("strong", {}, d.name),
-    h("span", { class: "sub" }, d.about || "Request desk"),
-    h("span", { class: "foot" }, d.team ? `${d.open} open` : `${d.open} of yours open`, d.overdue ? h("b", { class: "overdue" }, `${d.overdue} overdue`) : null,
-      d.archived ? h("span", { class: "flag" }, "Archived") : d.team && d.role ? h("span", { class: "flag" }, d.role === "lead" ? "Lead" : "Team") : null)));
+  const rows = me.desks.map((d) => h("tr", {},
+    h("td", { class: "wide" }, h("a", { href: projectUrl(d.slug) }, h("span", { class: "mark", "aria-hidden": "true" }, initialsOf(d.name)), d.name, " ", h("span", { class: "sub" }, d.about))),
+    h("td", {}, d.archived ? h("span", { class: "sub" }, "Archived") : d.team || !d.open ? d.open : `${d.open} yours`),
+    h("td", { class: "overdue" }, d.overdue || ""),
+    h("td", {}, d.role === "lead" ? "Lead" : d.role && d.team ? "Team member" : d.team ? "Admin" : "Requester")));
   return [head("All projects", "Pick a team to raise a request or follow yours.", null),
-    me.admin ? h("p", {}, h("a", { class: "btn", href: ROOT + "/admin" }, "Control centre")) : null,
-    cards.length ? h("div", { class: "projects" }, cards) : empty("No projects yet", "Ask an admin to give you access to the team you want to send requests to.")];
+    rows.length ? h("div", { class: "projects" }, sheet(["Project", "Open", "Overdue", "Your role"], rows)) : empty("No projects yet", "Ask an admin to give you access to the team you want to send requests to.")];
 }
 
 async function centrePage() {
@@ -787,9 +785,10 @@ async function start() {
     return location.replace(only ? projectUrl(only.slug, location.hash) : ROOT + "/projects");
   }
   await render();
+  $("create").href = desk ? "#/new" : ROOT + "/projects";
+  if (!me) return; // render() has already said why
   $("home").hidden = !me.labs;
   $("who").replaceChildren(avatar(me.email), who(me.email));
-  $("create").href = desk ? "#/new" : ROOT + "/projects";
 }
 
 addEventListener("keydown", (e) => {

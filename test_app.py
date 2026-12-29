@@ -177,6 +177,7 @@ class Flow(unittest.TestCase):
             for body in (plain, page):
                 self.assertEqual("You are now on" in body and "Pick up requests" in body, on_team)
                 self.assertEqual("You can now send requests" in body and "Raise a request" in body, not on_team)
+                self.assertEqual("your request" in body, not on_team)
         self.assertEqual(self.call("boss", "/api/people")[0], 200)
         self.call("lead", "/api/people", {"email": "boss@example.com", "role": "user"})
         self.assertEqual(self.call("boss", "/api/people")[0], 403)

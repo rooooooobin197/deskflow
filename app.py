@@ -623,7 +623,12 @@ WELCOME_STEPS = [
     ("Talk to the team", "Comment on your request, and type @ to tag someone."),
     ("Stay updated", "We email you when there is an update on your request."),
 ]
-TEAM_STEPS = [("Pick up requests", "See what is new, who it is assigned to and when it is due."), *WELCOME_STEPS[1:]]
+TEAM_STEPS = [
+    ("Pick up requests", "See what is new, who it is assigned to and when it is due."),
+    ("Keep it moving", "Update the status as you work, and ask the requester if you need more information."),
+    ("Talk to the requester", "Comment on the request, and type @ to tag someone."),
+    ("Stay updated", "We email you when there is an update on a request you are part of."),
+]
 STEP = """<tr><td width="18" valign="top" style="padding:13px 0 0;color:#f39c12;font-size:18px;line-height:1.3">&#9679;</td>
 <td style="padding:13px 0 0;font-size:14px;line-height:1.6"><b>{title}</b><br>{text}</td></tr>"""
 WELCOME = """<!doctype html>

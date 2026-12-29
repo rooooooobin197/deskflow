@@ -495,6 +495,15 @@ async function historyPage() {
     out];
 }
 
+// an address field where only the part before the domain is typed; a pasted full address works too
+const AT = "@example.com";
+function addressBox(label, attrs) {
+  const input = h("input", { type: "text", autocomplete: "off", autocapitalize: "none", spellcheck: "false", "aria-label": `${label}, the part before ${AT}`, ...attrs,
+    oninput: () => { if (input.value.trim().toLowerCase().endsWith(AT)) input.value = input.value.trim().slice(0, -AT.length); } });
+  const full = () => { const v = input.value.trim(); return !v || v.includes("@") ? v : v + AT; };
+  return [h("label", { class: "address" }, input, h("span", {}, AT)), full];
+}
+
 let openPerson = ""; // whose project list is unfolded
 async function peoplePage() {
   if (!me.admin) return [head("People"), empty("Admins only", "Ask an admin if you need a role changed.")];
@@ -533,11 +542,11 @@ async function peoplePage() {
         } catch (err) { toast(err.message); }
       } }, [["none", "No access"], ...ACCESS].map(([v, t]) => h("option", { value: v, selected: (p.desks[d.slug] || "none") === v }, t))))));
   };
-  const email = h("input", { type: "email", required: true, placeholder: "name@example.com", "aria-label": "Email to add" });
+  const [emailBox, email] = addressBox("Email to add", { required: true, placeholder: "name" });
   const role = h("select", { "aria-label": "Role for the new person" }, roles.map(([value, text]) => h("option", { value }, text)));
   const project = h("select", { "aria-label": "Project to give access to" }, h("option", { value: "" }, "No project yet"), live.map((d) => h("option", { value: d.slug }, "Access to " + d.name)));
   return [head("Control centre", "People see only the projects you give them. Admins see everything. Blocked people cannot open DeskFlow."), centreTabs("people"),
-    h("form", { class: "filters", onsubmit: (e) => { e.preventDefault(); save(email.value, role.value, true, project.value); } }, email, role, project, h("button", { class: "btn", type: "submit" }, "Add person")),
+    h("form", { class: "filters", onsubmit: (e) => { e.preventDefault(); save(email(), role.value, true, project.value); } }, emailBox, role, project, h("button", { class: "btn", type: "submit" }, "Add person")),
     sheet(["Name", "Email", "Role", "Projects", "Raised", "Open with them", "Last seen", "Remove"], people.map((p) => h("tr", {},
       h("td", {}, h("span", { class: "person" }, avatar(p.email), p.name)),
       h("td", {}, p.email),
@@ -571,14 +580,14 @@ async function centrePage() {
   };
   const name = h("input", { type: "text", required: true, maxlength: 60, placeholder: "Project name, e.g. Design Team", "aria-label": "Project name" });
   const about = h("input", { type: "text", maxlength: 200, placeholder: "What it is for (optional)", "aria-label": "Description" });
-  const lead = h("input", { type: "email", placeholder: "Lead's email (optional)", "aria-label": "Lead's email" });
+  const [leadBox, lead] = addressBox("Lead's email", { placeholder: "Lead (optional)" });
   const add = h("form", { class: "filters", onsubmit: async (e) => {
     e.preventDefault();
     try {
-      const { slug: made } = await api("/api/desks", { name: name.value, about: about.value, lead: lead.value });
+      const { slug: made } = await api("/api/desks", { name: name.value, about: about.value, lead: lead() });
       location.href = projectUrl(made, "#/settings");
     } catch (err) { toast(err.message); }
-  } }, name, about, lead, h("button", { class: "btn", type: "submit" }, "Create project"));
+  } }, name, about, leadBox, h("button", { class: "btn", type: "submit" }, "Create project"));
   const total = (k) => me.desks.reduce((n, d) => n + d[k], 0);
   return [head("Control centre", `${me.desks.filter((d) => !d.archived).length} projects · ${total("open")} open · ${total("overdue")} overdue`, null), centreTabs(""), add,
     sheet(["Project", "Lead", "Team", "Open", "Overdue", "All time", "Manage"], me.desks.map((d) => h("tr", {},
@@ -660,11 +669,11 @@ async function settingsPage() {
       toast(role === "none" ? "Access removed." : "Access saved.");
     } catch (err) { toast(err.message); }
   };
-  const newEmail = h("input", { type: "email", required: true, placeholder: "name@example.com", "aria-label": "Email to add" });
+  const [newEmailBox, newEmail] = addressBox("Email to add", { required: true, placeholder: "name" });
   const newRole = h("select", { "aria-label": "Role" }, ACCESS.map(([v, t]) => h("option", { value: v }, t)));
   const team = h("section", { class: "group" }, h("h2", {}, "People with access"),
     h("p", { class: "hint" }, "Only these people (and admins) can see this project. Requesters raise requests and follow their own. Team members see and work every request. Leads can also change these settings. Changes save straight away."),
-    h("form", { class: "filters", onsubmit: (e) => { e.preventDefault(); member(newEmail.value, newRole.value); } }, newEmail, newRole, h("button", { class: "btn", type: "submit" }, "Give access")),
+    h("form", { class: "filters", onsubmit: (e) => { e.preventDefault(); member(newEmail(), newRole.value); } }, newEmailBox, newRole, h("button", { class: "btn", type: "submit" }, "Give access")),
     Object.entries(desk.roles).map(([email, role]) => h("div", { class: "row" }, h("span", { class: "person grow" }, avatar(email), who(email), h("small", {}, email)),
       h("select", { "aria-label": "Role of " + who(email), onchange: (e) => member(email, e.target.value) },
         ACCESS.map(([v, t]) => h("option", { value: v, selected: role === v }, t))),

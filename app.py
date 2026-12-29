@@ -389,7 +389,7 @@ def remove_person(con, email: str, data: dict, now: float):
     if "@" not in who:
         raise Bad("Pick a person.")
     name = name_of(con, who)
-    con.execute("INSERT INTO people(email,name,role) VALUES(?,'','removed') ON CONFLICT(email) DO UPDATE SET role='removed'", (who,))
+    con.execute("INSERT INTO people(email,name,role) VALUES(?,'','removed') ON CONFLICT(email) DO UPDATE SET role='removed', welcomed=NULL", (who,))  # added back later: welcomed again
     refresh_admins(con)
     unassign(con, who, email, now)
     con.execute("DELETE FROM members WHERE email=?", (who,))

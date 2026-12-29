@@ -167,6 +167,16 @@ class Flow(unittest.TestCase):
                 self.call("lead", f"/api/desks/{DM}/members", {"email": who + "@example.com", "role": "requester"})
             self.call("lead", "/api/people", {"email": "boss@example.com", "role": "admin", "add": True})
             time.sleep(0.3)
+            first = len(sent)
+            for role in ("none", "requester"):  # off one project and back: no second welcome
+                self.call("lead", f"/api/desks/{DM}/members", {"email": "fresh@example.com", "role": role})
+            time.sleep(0.3)
+            self.assertEqual(len(sent), first)
+            self.call("lead", "/api/people/remove", {"email": "fresh@example.com"})  # out of DeskFlow and back: welcomed again
+            self.call("lead", f"/api/desks/{DM}/members", {"email": "fresh@example.com", "role": "requester"})
+            time.sleep(0.3)
+            self.assertEqual([m[0] for m in sent[first:]], ["fresh@example.com"])
+            del sent[first:]
         finally:
             app.send_mail = real
         welcomes = [m for m in sent if m[1] == "Welcome to DeskFlow"]

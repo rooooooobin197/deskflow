@@ -172,6 +172,11 @@ class Flow(unittest.TestCase):
         welcomes = [m for m in sent if m[1] == "Welcome to DeskFlow"]
         self.assertEqual(sorted(m[0] for m in welcomes), ["boss@example.com", "fresh@example.com", "new.one@example.com"])
         self.assertNotIn("SLA", welcomes[0][2])
+        for to, _, plain, page, _ in welcomes:  # an admin works the requests, the others only send them
+            on_team = to == "boss@example.com"
+            for body in (plain, page):
+                self.assertEqual("You are now on" in body and "Pick up requests" in body, on_team)
+                self.assertEqual("You can now send requests" in body and "Raise a request" in body, not on_team)
         self.assertEqual(self.call("boss", "/api/people")[0], 200)
         self.call("lead", "/api/people", {"email": "boss@example.com", "role": "user"})
         self.assertEqual(self.call("boss", "/api/people")[0], 403)

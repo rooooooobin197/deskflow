@@ -618,11 +618,12 @@ CHANGE = """<div style="margin-top:21px;font-size:14px">{label}: <span style="ba
 
 
 WELCOME_STEPS = [
-    ("Raise a request", "Pick the team, say what you need and why it matters."),
-    ("Follow it", "See whether it is new, in progress, waiting for you or completed."),
+    ("Raise a request", "Choose the type of work and priority, then describe what you need. Add any useful links."),
+    ("Follow it", "See its current status, and whether the team needs more information from you."),
     ("Talk to the team", "Comment on your request, and type @ to tag someone."),
     ("Stay updated", "We email you when there is an update on your request."),
 ]
+TEAM_STEPS = [("Pick up requests", "See what is new, who it is assigned to and when it is due."), *WELCOME_STEPS[1:]]
 STEP = """<tr><td width="18" valign="top" style="padding:13px 0 0;color:#f39c12;font-size:18px;line-height:1.3">&#9679;</td>
 <td style="padding:13px 0 0;font-size:14px;line-height:1.6"><b>{title}</b><br>{text}</td></tr>"""
 WELCOME = """<!doctype html>
@@ -636,7 +637,7 @@ WELCOME = """<!doctype html>
 </tr></table></td></tr>
 <tr><td style="padding:34px 34px 0">
 <div style="font-size:21px;font-weight:700">Welcome, {name}</div>
-<div style="font-size:14px;line-height:1.6;padding-top:8px">You can now send requests to <b>{teams}</b>. DeskFlow is where you raise them and see how they are going.</div>
+<div style="font-size:14px;line-height:1.6;padding-top:8px">{intro}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">{steps}</table>
 </td></tr>
 <tr><td style="padding:21px 34px 34px">
@@ -675,9 +676,10 @@ def notify(out: list, con, to, actor: str, row, headline: str, text: str = "", s
 
 
 def welcome(out: list, con, to: str, now: float):
-    """Queue the welcome email, once per person, when they first have a project to send to."""
+    """Queue the welcome email, once per person, when they first have a project; its team gets its own wording."""
     rows = con.execute("SELECT id,name FROM desks WHERE archived=0 ORDER BY id").fetchall()
-    names = [r[1] for r in rows if has_access(con, r[0], to)]
+    working = [r[1] for r in rows if can_work(con, r[0], to)]
+    names = working or [r[1] for r in rows if has_access(con, r[0], to)]
     if not names:
         return
     if not con.execute("UPDATE people SET welcomed=? WHERE email=? AND welcomed IS NULL", (now, to)).rowcount:
@@ -685,11 +687,14 @@ def welcome(out: list, con, to: str, now: float):
     name = name_of(con, to).split()[0]
     link = f"{ORIGIN}/deskflow/"
     teams = f"the {names[0]} team" if len(names) == 1 else "these teams: " + ", ".join(names)
-    plain = (f"Hi {name},\n\nWelcome to DeskFlow. You can now send requests to {teams}.\n\n"
-             + "".join(f"- {title}: {text}\n" for title, text in WELCOME_STEPS)
+    steps = TEAM_STEPS if working else WELCOME_STEPS
+    intro = ("You are now on {teams}. DeskFlow is where requests to the team come in and get worked on." if working else
+             "You can now send requests to {teams}. DeskFlow is where you raise them and see how they are going.")
+    plain = (f"Hi {name},\n\nWelcome to DeskFlow. {intro.format(teams=teams)}\n\n"
+             + "".join(f"- {title}: {text}\n" for title, text in steps)
              + f"\nSign in with your @{DOMAIN} Google account: {link}\n")
-    page = WELCOME.format(origin=ORIGIN, teams=html.escape(teams), link=link, name=html.escape(name), domain=html.escape(DOMAIN),
-                          steps="".join(STEP.format(title=html.escape(t), text=html.escape(x)) for t, x in WELCOME_STEPS))
+    page = WELCOME.format(origin=ORIGIN, intro=intro.format(teams=f"<b>{html.escape(teams)}</b>"), link=link, name=html.escape(name), domain=html.escape(DOMAIN),
+                          steps="".join(STEP.format(title=html.escape(t), text=html.escape(x)) for t, x in steps))
     out.append((to, "Welcome to DeskFlow", plain, page, ""))
 
 
